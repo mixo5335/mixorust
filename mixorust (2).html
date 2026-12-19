@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixorust — серверы Rust</title>
+<style>
+:root{--bg:#070b13;--panel:#0d1523;--panel2:#101d30;--line:#1c3554;--blue:#299cff;--cyan:#54d7ff;--muted:#91a5bd;--white:#edf6ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#12345a 0,transparent 42%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#080f1bd9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-size:25px;font-weight:950;letter-spacing:1px}.logo span{color:var(--cyan)}.nav small{color:var(--muted);letter-spacing:2px}
+.hero{padding:55px 0 34px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:3px}.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.04;margin:12px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.hero p{color:var(--muted);max-width:650px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0}.stat,.toolbar,.server{background:linear-gradient(145deg,#101d30,#0b1422);border:1px solid var(--line);border-radius:13px}.stat{padding:17px}.stat b{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+.toolbar{padding:14px;display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select{background:#07101d;color:var(--white);border:1px solid #244467;border-radius:8px;padding:12px;font:inherit;min-width:0}.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:145px}
+button{border:0;background:linear-gradient(135deg,#1685e8,#25b6ff);color:#00101e;font-weight:900;padding:12px 17px;border-radius:8px;cursor:pointer}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:14px 2px}
+.server{padding:17px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(75px,.55fr)) auto;gap:12px;align-items:center}
+.name{font-weight:850;font-size:16px}.sub{color:var(--muted);font-size:12px}.value{font-weight:800}.label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.online{color:#51e6a3}.ping{color:var(--cyan)}.tag{display:inline-block;border:1px solid #28547b;border-radius:5px;color:#91cfff;padding:2px 6px;font-size:10px;margin-left:6px}
+.join{padding:9px 13px;font-size:12px;text-decoration:none;white-space:nowrap}.empty{text-align:center;padding:35px;color:var(--muted)}
+footer{color:#71869f;border-top:1px solid var(--line);margin-top:42px;padding:25px 0;font-size:12px}
+@media(max-width:760px){.server{grid-template-columns:1fr 1fr;gap:10px}.server .server-main{grid-column:1/-1}.server .join{grid-column:1/-1;text-align:center}.stats{gap:7px}.stat{padding:12px}.stat b{font-size:19px}.nav small{display:none}}
+</style></head>
+<body>
+<header><div class="wrap nav"><div class="logo">MIXO<span>RUST</span></div><small>RUST SERVER MONITOR</small></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">RUST • SERVER TRACKER</div><h1>Найди свой <em>сервер.</em><br>Начни выживание.</h1><p>Каталог серверов Rust с онлайном, пингом и информацией о вайпах. Ищи проекты, сравнивай показатели и подключайся.</p></section>
+<div class="stats"><div class="stat"><b id="total">—</b><span>СЕРВЕРОВ В СПИСКЕ</span></div><div class="stat"><b id="players">—</b><span>ИГРОКОВ ОНЛАЙН</span></div><div class="stat"><b id="updated">ДЕМО</b><span>СТАТУС ДАННЫХ</span></div></div>
+<div class="toolbar"><input id="search" placeholder="Поиск сервера или карты…"><select id="region"><option value="">Все регионы</option><option>EU</option><option>US</option><option>RU</option><option>ASIA</option></select><select id="sort"><option value="players">Сначала онлайн</option><option value="name">По названию</option><option value="ping">По пингу</option></select><button id="refresh">Обновить</button></div>
+<div class="meta"><span>СЕРВЕРА СООБЩЕСТВА</span><span id="shown">Подборка серверов сообщества</span></div>
+<div id="servers"></div>
+</main>
+
+<section class="wrap" id="official-catalog" style="padding:18px 20px 36px">
+  <div class="stat" style="padding:18px">
+    <div class="eyebrow">MIXORUST • OFFICIAL DIRECTORY</div>
+    <h2 style="margin:8px 0 6px;font-size:26px">Все официальные серверы Rust</h2>
+    <p style="color:var(--muted);margin:0 0 14px">Полный список серверов из вкладки Official. Поиск, онлайн, регион и вайпы доступны прямо здесь — не нужно переходить на другой сайт.</p>
+    <div style="width:100%;height:min(78vh,1000px);min-height:680px;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff">
+      <iframe title="Каталог официальных серверов Rust" src="https://rustcensus.world/top-official-rust-servers" loading="lazy" style="display:block;width:100%;height:100%;border:0;background:#fff" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:12px 0 0">Данные каталога обновляются источником примерно каждые 5 минут. Rust Census — независимый сервис, не принадлежащий Facepunch Studios.</p>
+  </div>
+</section>
+\n<footer><div class="wrap">MIXORUST — каталог серверов Rust. Официальный список встроен на страницу; данные предоставляет независимый сервис Rust Census. Онлайн — снимок при обновлении страницы каталога; ping и точное время вайпа требуют live API.</div></footer>
+<script>
+const demo=[
+{name:"Magic Rust #1 — Modded 2x (Solo)",map:"Modded 2x (Solo)",region:"EU",players:228,capacity:250,ping:null,wipe:"Смотри расписание",address:"1.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #2 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:81,capacity:120,ping:null,wipe:"Смотри расписание",address:"2.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #3 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:387,capacity:450,ping:null,wipe:"Смотри расписание",address:"3.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #4 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:357,capacity:400,ping:null,wipe:"Смотри расписание",address:"4.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #5 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:249,capacity:310,ping:null,wipe:"Смотри расписание",address:"5.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #6 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:114,capacity:150,ping:null,wipe:"Смотри расписание",address:"6.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #7 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:467,capacity:530,ping:null,wipe:"Смотри расписание",address:"7.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #8 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:258,capacity:310,ping:null,wipe:"Смотри расписание",address:"8.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #9 — Vanilla 2x",map:"Vanilla 2x",region:"EU",players:28,capacity:200,ping:null,wipe:"Смотри расписание",address:"9.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #10 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:42,capacity:100,ping:null,wipe:"Смотри расписание",address:"10.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #11 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:27,capacity:100,ping:null,wipe:"Смотри расписание",address:"11.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #12 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:220,capacity:280,ping:null,wipe:"Смотри расписание",address:"12.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #13 — Vanilla 2x",map:"Vanilla 2x",region:"EU",players:753,capacity:830,ping:null,wipe:"Смотри расписание",address:"13.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #14 — Modded 2x (No limit)",map:"Modded 2x (No limit)",region:"EU",players:927,capacity:1040,ping:null,wipe:"Смотри расписание",address:"14.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #15 — Modded 2x (No limit)",map:"Modded 2x (No limit)",region:"EU",players:189,capacity:230,ping:null,wipe:"Смотри расписание",address:"15.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #16 — Modded 2x (Solo)",map:"Modded 2x (Solo)",region:"EU",players:30,capacity:100,ping:null,wipe:"Смотри расписание",address:"16.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #17 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:34,capacity:100,ping:null,wipe:"Смотри расписание",address:"17.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #18 — Vanilla 2x",map:"Vanilla 2x",region:"EU",players:234,capacity:300,ping:null,wipe:"Смотри расписание",address:"18.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #19 — Vanilla+",map:"Vanilla+",region:"EU",players:319,capacity:380,ping:null,wipe:"Смотри расписание",address:"19.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #20 — Vanilla 2x",map:"Vanilla 2x",region:"EU",players:46,capacity:200,ping:null,wipe:"Смотри расписание",address:"20.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #21 — Vanilla 2x",map:"Vanilla 2x",region:"EU",players:430,capacity:490,ping:null,wipe:"Смотри расписание",address:"21.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #22 — Vanilla 2x (Biweekly)",map:"Vanilla 2x (Biweekly)",region:"EU",players:603,capacity:660,ping:null,wipe:"Смотри расписание",address:"22.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #23 — Vanilla 2x (Trio)",map:"Vanilla 2x (Trio)",region:"EU",players:353,capacity:400,ping:null,wipe:"Смотри расписание",address:"23.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #24 — Vanilla 2x (Trio)",map:"Vanilla 2x (Trio)",region:"EU",players:31,capacity:300,ping:null,wipe:"Смотри расписание",address:"24.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #25 — Modded 2x (Solo/Duo)",map:"Modded 2x (Solo/Duo)",region:"EU",players:179,capacity:230,ping:null,wipe:"Смотри расписание",address:"25.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #26 — Vanilla 2x (Duo)",map:"Vanilla 2x (Duo)",region:"EU",players:291,capacity:350,ping:null,wipe:"Смотри расписание",address:"26.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #27 — Vanilla 2x (Monthly)",map:"Vanilla 2x (Monthly)",region:"EU",players:288,capacity:340,ping:null,wipe:"Смотри расписание",address:"27.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #28 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:194,capacity:210,ping:null,wipe:"Смотри расписание",address:"28.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #29 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:110,capacity:160,ping:null,wipe:"Смотри расписание",address:"29.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #30 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:511,capacity:590,ping:null,wipe:"Смотри расписание",address:"30.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #31 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:28,capacity:200,ping:null,wipe:"Смотри расписание",address:"31.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #32 — Modded 2x (Duo)",map:"Modded 2x (Duo)",region:"EU",players:66,capacity:200,ping:null,wipe:"Смотри расписание",address:"32.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #33 — Modded 2x (No limit)",map:"Modded 2x (No limit)",region:"EU",players:228,capacity:280,ping:null,wipe:"Смотри расписание",address:"33.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #34 — Modded 2x (Trio)",map:"Modded 2x (Trio)",region:"EU",players:190,capacity:210,ping:null,wipe:"Смотри расписание",address:"34.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust #35 — Vanilla 2x (No limit)",map:"Vanilla 2x (No limit)",region:"EU",players:13,capacity:200,ping:null,wipe:"Смотри расписание",address:"35.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust — Main",map:"Classic x1",region:"EU",players:369,capacity:380,ping:null,wipe:"Смотри расписание",address:"main.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Magic Rust — Long",map:"Classic x1",region:"EU",players:213,capacity:300,ping:null,wipe:"Смотри расписание",address:"long.magicrust.gg",tag:"MAGIC RUST"},
+{name:"Blood Rust — Brown",map:"x2 · No limit",region:"EU",players:null,capacity:200,ping:null,wipe:"Еженедельно · вторник",address:"185.207.214.233:35000",tag:"BLOOD RUST"},
+{name:"Blood Rust — Pink",map:"x2 · Duo",region:"EU",players:null,capacity:200,ping:null,wipe:"Еженедельно · вторник",address:"",tag:"BLOOD RUST"},
+{name:"Blood Rust — Yellow",map:"x2 · Trio",region:"EU",players:null,capacity:210,ping:null,wipe:"Еженедельно · пятница",address:"",tag:"BLOOD RUST"},
+{name:"Blood Rust — Black",map:"x2 · No limit",region:"EU",players:null,capacity:200,ping:null,wipe:"Еженедельно · суббота",address:"185.207.214.233:36000",tag:"BLOOD RUST"},
+{name:"Blood Rust — Green",map:"x2 · Trio",region:"EU",players:null,capacity:200,ping:null,wipe:"Еженедельно · суббота",address:"",tag:"BLOOD RUST"},
+{name:"Blood Rust — Blue",map:"x2 · No limit",region:"EU",players:null,capacity:300,ping:null,wipe:"Еженедельно · суббота",address:"",tag:"BLOOD RUST"},
+{name:"Blood Rust — Red",map:"x2 · Duo",region:"EU",players:null,capacity:290,ping:null,wipe:"Еженедельно · суббота",address:"185.207.214.88:36000",tag:"BLOOD RUST"},
+{name:"Blood Rust — Purple",map:"x2 · Solo",region:"EU",players:null,capacity:200,ping:null,wipe:"Еженедельно · суббота",address:"",tag:"BLOOD RUST"},
+{name:"Rusty Moose — EU Biweekly",map:"Vanilla · 1x",region:"EU",players:null,capacity:null,ping:null,wipe:"Раз в 2 недели",address:"",tag:"RUSTY MOOSE"},
+{name:"Rusty Moose — US Biweekly",map:"Vanilla · 1x",region:"US",players:null,capacity:null,ping:null,wipe:"Раз в 2 недели",address:"",tag:"RUSTY MOOSE"},
+{name:"Rusty Moose — EU Monthly",map:"Vanilla · 1x",region:"EU",players:null,capacity:null,ping:null,wipe:"Ежемесячно",address:"",tag:"RUSTY MOOSE"},
+{name:"Rustoria.co — Main",map:"Vanilla",region:"EU",players:null,capacity:null,ping:null,wipe:"Смотри расписание",address:"",tag:"RUSTORIA"},
+{name:"Rustoria.co — Long",map:"Vanilla",region:"US",players:null,capacity:null,ping:null,wipe:"Смотри расписание",address:"",tag:"RUSTORIA"},
+{name:"Facepunch — Official",map:"Vanilla",region:"EU",players:null,capacity:null,ping:null,wipe:"Первый четверг месяца",address:"",tag:"FACEPUNCH"},
+];
+let data=demo;
+function render(){const q=document.querySelector('#search').value.toLowerCase(),r=document.querySelector('#region').value,s=document.querySelector('#sort').value;
+let list=data.filter(x=>(!q||(x.name+' '+x.map).toLowerCase().includes(q))&&(!r||x.region===r));
+list.sort((a,b)=>s==='name'?a.name.localeCompare(b.name):s==='ping'?(a.ping??9999)-(b.ping??9999):(b.players??-1)-(a.players??-1));
+document.querySelector('#total').textContent=data.length;document.querySelector('#players').textContent=data.reduce((n,x)=>n+(x.players||0),0).toLocaleString('ru-RU');document.querySelector('#shown').textContent=`Показано: ${list.length}`;
+document.querySelector('#servers').innerHTML=list.length?list.map(x=>`<article class="server"><div class="server-main"><div class="name">${x.name}<span class="tag">${x.tag}</span></div><div class="sub">${x.region} · ${x.map}</div></div><div><div class="label">Онлайн</div><div class="value online">${x.players==null?"—":x.players+" / "+(x.capacity??"—")}</div></div><div><div class="label">Пинг</div><div class="value ping">${x.ping==null?"—":x.ping+" ms"}</div></div><div><div class="label">Вайп</div><div class="value">${x.wipe}</div></div><div><div class="label">Статус</div><div class="value">${x.players==null?"Нет live-данных":"● Online"}</div></div><a class="join" href="${x.address?'steam://connect/'+x.address:'#'}">ИГРАТЬ ↗</a></article>`).join(''):'<div class="empty">Серверы не найдены. Попробуй изменить поиск.</div>'}
+['search','region','sort'].forEach(id=>document.getElementById(id).addEventListener('input',render));document.getElementById('refresh').onclick=()=>{document.getElementById('updated').textContent='ДЕМО';render()};render();
+</script></body></html>
